@@ -161,7 +161,8 @@ def find_acts_material_map(compact_file: Union[str, os.PathLike]) -> Optional[st
     """Find the ACTS material map that k4ActsTracking installs for a detector.
 
     The maps are installed to <prefix>/share/k4ActsTracking/data and are named
-    after the detector, e.g. CLD_o2_v08_gen3_material_map.json. The prefix is
+    after the detector, e.g. CLD_o2_v08_gen3_material_map.json.zst (or .json
+    for older k4ActsTracking versions). The prefix is
     determined from the location of the k4ActsTracking plugin library on the
     LD_LIBRARY_PATH, such that a local k4ActsTracking build that is put in front
     of the one from the stack is picked up as well.
@@ -176,8 +177,12 @@ def find_acts_material_map(compact_file: Union[str, os.PathLike]) -> Optional[st
     detector = os.path.splitext(os.path.basename(compact_file))[0]
     for lib_dir in os.environ.get("LD_LIBRARY_PATH", "").split(":"):
         if lib_dir and os.path.exists(os.path.join(lib_dir, "libk4ActsTrackingPlugins.so")):
-            map_file = os.path.join(os.path.dirname(lib_dir), "share", "k4ActsTracking", "data", f"{detector}_gen3_material_map.json")
-            return map_file if os.path.exists(map_file) else None
+            data_dir = os.path.join(os.path.dirname(lib_dir), "share", "k4ActsTracking", "data")
+            for ext in (".json.zst", ".json"):
+                map_file = os.path.join(data_dir, f"{detector}_gen3_material_map{ext}")
+                if os.path.exists(map_file):
+                    return map_file
+            return None
     return None
 
 

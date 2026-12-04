@@ -38,7 +38,7 @@ parser_group.add_argument("--enableLCFIJet", action="store_true", help="Enable L
 parser_group.add_argument("--cms", action="store", help="Choose a Centre-of-Mass energy", default=240, choices=(91, 160, 240, 365), type=int)
 parser_group.add_argument("--compactFile", help="Compact detector file to use", type=str, default=os.environ["K4GEO"] + "/FCCee/CLD/compact/CLD_o2_v07/CLD_o2_v07.xml")
 parser_group.add_argument("--native", action="store_true", help="Use the native EDM4hep tracking", default=False)
-parser_group.add_argument("--tracking", help="Track pattern recognition to use: conformal tracking, cheated (truth) tracking or ACTS (k4ActsTracking)", default="conformal", choices=("conformal", "truth", "acts"))
+parser_group.add_argument("--tracking", help="Track pattern recognition to use: conformal tracking, cheated (truth) tracking or ACTS multi-pass CKF (k4ActsTracking)", default="conformal", choices=("conformal", "truth", "acts"))
 parser_group.add_argument("--actsMaterialMap", help="ACTS material map to use with --tracking=acts. 'auto' uses the one installed by k4ActsTracking for the detector, 'none' runs without passive material", type=str, default="auto")
 parser_group.add_argument("--calorimeterIntegrationTimeWindow", help="Calorimeter integration time window", default="10ns", choices=("10ns", "400ns"))
 # "Skip" removes the overlay processor completely. This is used to create the wrapped reference for the

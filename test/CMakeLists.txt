@@ -98,6 +98,12 @@ set_property(TEST tracking_acts_material APPEND PROPERTY DEPENDS ddsim_edm4hep_a
 # Make sure the material map is actually applied
 set_property(TEST tracking_acts_material APPEND PROPERTY FAIL_REGULAR_EXPRESSION "No surface in the tracking geometry carries material;[1-9][0-9]* of them a proto-material placeholder")
 
+add_test(NAME check_tracking_acts_material
+         WORKING_DIRECTORY ${CLDConfig_DIR}
+         COMMAND ${CMAKE_CURRENT_LIST_DIR}/scripts/check-acts-tracks.py trkOnly_acts_material_test_edm4hep_REC.edm4hep.root
+)
+set_property(TEST check_tracking_acts_material APPEND PROPERTY DEPENDS tracking_acts_material)
+
 add_test(NAME tracking_invalid
          WORKING_DIRECTORY ${CLDConfig_DIR}
          COMMAND k4run --trackingOnly --tracking=invalid CLDReconstruction.py
