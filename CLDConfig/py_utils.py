@@ -157,6 +157,30 @@ def parse_collection_patch_file(patch_file: Union[str, os.PathLike]) -> List[str
     return [s for strings in patch_colls for s in strings]
 
 
+def find_acts_material_map(compact_file: Union[str, os.PathLike]) -> Optional[str]:
+    """Find the ACTS material map that k4ActsTracking installs for a detector.
+
+    The maps are installed to <prefix>/share/k4ActsTracking/data and are named
+    after the detector, e.g. CLD_o2_v08_gen3_material_map.json. The prefix is
+    determined from the location of the k4ActsTracking plugin library on the
+    LD_LIBRARY_PATH, such that a local k4ActsTracking build that is put in front
+    of the one from the stack is picked up as well.
+
+    Args:
+        compact_file (Union[str, os.PathLike]): The compact file of the detector
+
+    Returns:
+        Optional[str]: The path to the material map or None if there is none
+                       for this detector
+    """
+    detector = os.path.splitext(os.path.basename(compact_file))[0]
+    for lib_dir in os.environ.get("LD_LIBRARY_PATH", "").split(":"):
+        if lib_dir and os.path.exists(os.path.join(lib_dir, "libk4ActsTrackingPlugins.so")):
+            map_file = os.path.join(os.path.dirname(lib_dir), "share", "k4ActsTracking", "data", f"{detector}_gen3_material_map.json")
+            return map_file if os.path.exists(map_file) else None
+    return None
+
+
 def to_marlin_dict(params_dict: Dict[str, Any]) -> Dict[str, Any]:
     """Convert a dictionary to a Marlin-compatible format.
 

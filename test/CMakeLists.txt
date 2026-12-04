@@ -17,6 +17,8 @@ See the License for the specific language governing permissions and
 limitations under the License.
 ]]
 set(DETECTOR $ENV{K4GEO}/FCCee/CLD/compact/CLD_o2_v07/CLD_o2_v07.xml)
+# k4ActsTracking only provides an ACTS material map for this version
+set(DETECTOR_ACTS $ENV{K4GEO}/FCCee/CLD/compact/CLD_o2_v08/CLD_o2_v08.xml)
 set(CLDConfig_DIR ${CMAKE_CURRENT_LIST_DIR}/../CLDConfig)
 
 add_test(NAME ddsim_lcio
@@ -73,9 +75,28 @@ set_property(TEST tracking_conformal APPEND PROPERTY DEPENDS ddsim_edm4hep)
 
 add_test(NAME tracking_acts
          WORKING_DIRECTORY ${CLDConfig_DIR}
-         COMMAND k4run --trackingOnly --tracking=acts --inputFiles=test.edm4hep.root --outputBasename=trkOnly_acts_test_edm4hep CLDReconstruction.py --compactFile=${DETECTOR}
+         COMMAND k4run --trackingOnly --tracking=acts --actsMaterialMap=none --inputFiles=test.edm4hep.root --outputBasename=trkOnly_acts_test_edm4hep CLDReconstruction.py --compactFile=${DETECTOR}
 )
 set_property(TEST tracking_acts APPEND PROPERTY DEPENDS ddsim_edm4hep)
+
+add_test(NAME tracking_acts_no_material_map
+         WORKING_DIRECTORY ${CLDConfig_DIR}
+         COMMAND k4run --trackingOnly --tracking=acts CLDReconstruction.py --compactFile=${DETECTOR}
+)
+set_property(TEST tracking_acts_no_material_map APPEND PROPERTY PASS_REGULAR_EXPRESSION "error: k4ActsTracking provides no ACTS material map")
+
+add_test(NAME ddsim_edm4hep_acts
+         WORKING_DIRECTORY ${CLDConfig_DIR}
+         COMMAND ddsim -S cld_steer.py -N 3 --inputFile ../test/yyxyev_000.stdhep --outputFile test_acts.edm4hep.root --compactFile ${DETECTOR_ACTS}
+)
+
+add_test(NAME tracking_acts_material
+         WORKING_DIRECTORY ${CLDConfig_DIR}
+         COMMAND k4run --trackingOnly --tracking=acts --inputFiles=test_acts.edm4hep.root --outputBasename=trkOnly_acts_material_test_edm4hep CLDReconstruction.py --compactFile=${DETECTOR_ACTS}
+)
+set_property(TEST tracking_acts_material APPEND PROPERTY DEPENDS ddsim_edm4hep_acts)
+# Make sure the material map is actually applied
+set_property(TEST tracking_acts_material APPEND PROPERTY FAIL_REGULAR_EXPRESSION "No surface in the tracking geometry carries material;[1-9][0-9]* of them a proto-material placeholder")
 
 add_test(NAME tracking_invalid
          WORKING_DIRECTORY ${CLDConfig_DIR}

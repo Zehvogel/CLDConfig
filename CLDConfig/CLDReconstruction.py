@@ -25,7 +25,7 @@ from k4FWCore.parseArgs import parser
 import sys
 base_dir = os.path.dirname(__file__)
 sys.path.append(base_dir)
-from py_utils import SequenceLoader, parse_collection_patch_file
+from py_utils import SequenceLoader, parse_collection_patch_file, find_acts_material_map
 from k4MarlinWrapper.io_helpers import IOHandlerHelper
 from Configurables import GeoSvc, TrackingCellIDEncodingSvc
 
@@ -39,7 +39,7 @@ parser_group.add_argument("--cms", action="store", help="Choose a Centre-of-Mass
 parser_group.add_argument("--compactFile", help="Compact detector file to use", type=str, default=os.environ["K4GEO"] + "/FCCee/CLD/compact/CLD_o2_v07/CLD_o2_v07.xml")
 parser_group.add_argument("--native", action="store_true", help="Use the native EDM4hep tracking", default=False)
 parser_group.add_argument("--tracking", help="Track pattern recognition to use: conformal tracking, cheated (truth) tracking or ACTS (k4ActsTracking)", default="conformal", choices=("conformal", "truth", "acts"))
-parser_group.add_argument("--actsMaterialMap", help="ACTS material map to use with --tracking=acts. Without one ACTS sees no passive material", type=str, default="")
+parser_group.add_argument("--actsMaterialMap", help="ACTS material map to use with --tracking=acts. 'auto' uses the one installed by k4ActsTracking for the detector, 'none' runs without passive material", type=str, default="auto")
 parser_group.add_argument("--calorimeterIntegrationTimeWindow", help="Calorimeter integration time window", default="10ns", choices=("10ns", "400ns"))
 # "Skip" removes the overlay processor completely. This is used to create the wrapped reference for the
 # native EDM4hep reconstruction, which does not run the overlay, so that both outputs can be compared
@@ -76,8 +76,19 @@ svcList.append(geoservice)
 
 if reco_args.tracking == "acts":
     from Configurables import ActsGeoSvc
+    # The material map is tied to the ACTS geometry of a given detector (and
+    # k4ActsTracking version), so we never silently run without one
+    if reco_args.actsMaterialMap == "auto":
+        acts_material_map = find_acts_material_map(reco_args.compactFile)
+        if acts_material_map is None:
+            parser.error(f"k4ActsTracking provides no ACTS material map for {reco_args.compactFile}. "
+                         "Pass one via --actsMaterialMap or use --actsMaterialMap=none to run without passive material")
+    elif reco_args.actsMaterialMap == "none":
+        acts_material_map = ""
+    else:
+        acts_material_map = reco_args.actsMaterialMap
     actsGeoSvc = ActsGeoSvc("ActsGeoSvc")
-    actsGeoSvc.MaterialMapFile = reco_args.actsMaterialMap
+    actsGeoSvc.MaterialMapFile = acts_material_map
     actsGeoSvc.OutputLevel = INFO
     svcList.append(actsGeoSvc)
 
